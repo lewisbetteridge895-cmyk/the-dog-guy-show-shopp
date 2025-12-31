@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Dog Guy Show - Merch</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background:#FF9F00;
+  color:white;
+}
+
+nav {
+  background: white;
+  padding: 15px;
+  text-align: center;
+  position: fixed;
+  width: 100%;
+  top: 0;
+  z-index: 100;
+}
+
+nav img {
+  height: 45px;
+  position: absolute;
+  left: 20px;
+  top: 10px;
+}
+
+nav button {
+  background: #36B100;
+  color: white;
+  padding: 10px 25px;
+  border:none;
+  border-radius: 6px;
+  font-size: 18px;
+  cursor:pointer;
+}
+
+#app {
+  padding-top: 90px;
+  text-align:center;
+}
+
+.shirt { height: 320px; margin: 20px 0; }
+.product-shirt { height: 260px; margin-bottom: 15px; }
+
+select, input {
+  padding: 10px;
+  font-size: 18px;
+  border-radius: 6px;
+  margin-top: 10px;
+  border: 2px solid white;
+  width: auto;
+}
+
+.btn {
+  background: #36B100;
+  color: white;
+  padding: 12px 26px;
+  border:none;
+  font-size: 20px;
+  border-radius: 6px;
+  margin-top: 18px;
+  cursor: pointer;
+}
+
+.basket-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 25px;
+}
+
+.basket-item img {
+  height: 140px;
+}
+
+.basket-info {
+  text-align: left;
+  font-size: 18px;
+}
+
+#loading {
+  position: fixed;
+  inset: 0;
+  background: rgba(255,159,0,0.97);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  font-size: 24px;
+  z-index: 200;
+}
+
+.spinner {
+  border: 6px solid #f3f3f3;
+  border-top: 6px solid #36B100;
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  animation: spin 1.5s linear infinite;
+  margin-bottom: 15px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <img src="IMG_3217-removebg-preview.png" alt="Logo">
+  <button onclick="navigate('home')">Home</button>
+</nav>
+
+<div id="app"></div>
+
+<div id="loading">
+  <div class="spinner"></div>
+  Loading...
+</div>
+
+<script>
+let selectedColor = "White";
+let selectedSize = "Small";
+
+const pages = {
+home: `
+  <h1>The Dog Guy Show</h1>
+  <img class="shirt" src="IMG_3249-removebg-preview.png">
+  <h2>Official Merch</h2>
+  <button class="btn" onclick="navigate('merch')">Shop Now</button>
+`,
+
+merch: `
+  <h1>The Dog Guy Show T-Shirt</h1>
+  <img class="product-shirt" src="IMG_3249-removebg-preview.png">
+  <p style="font-size:26px;">£10.00</p>
+
+  <p>Select your colour:</p>
+  <select id="colorSelect">
+    <option>White</option><option>Black</option><option>Red</option>
+    <option>Dark Blue</option><option>Dark Green</option>
+    <option>Orange</option><option>Light Blue</option>
+    <option>Purple</option><option>Yellow</option>
+  </select>
+
+  <p style="margin-top:20px;">Select your size:</p>
+  <select id="sizeSelect">
+    <option>Small</option>
+    <option>Medium</option>
+    <option>Large</option>
+    <option>XL</option>
+    <option>XXL Jamie TGM 2 size</option>
+  </select>
+
+  <br>
+  <button class="btn" onclick="addToCart()">Add to Cart</button>
+`,
+
+basket: `
+  <h1>Your Basket</h1>
+
+  <div class="basket-item">
+    <img src="IMG_3249-removebg-preview.png">
+    <div class="basket-info">
+      <strong>The Dog Guy Show T-Shirt</strong><br>
+      Colour: ${selectedColor}<br>
+      Size: ${selectedSize}<br>
+      Postage: £2.00<br><br>
+      <strong>£12.00 Total </strong>
+    </div>
+  </div>
+
+  <button class="btn" onclick="goToAddress()">Proceed to Checkout</button>
+`,
+
+address: `
+  <h1>Delivery Address</h1>
+
+  <label>Address Line</label><br>
+  <input placeholder="123 High Street"><br>
+
+  <label>Town / City</label><br>
+  <input placeholder="London"><br>
+
+  <label>Postcode</label><br>
+  <input placeholder="SW1A 1AA"><br>
+
+  <button class="btn" onclick="goToPayment()">Continue to Payment</button>
+`,
+
+checkout: `
+  <h1>Payment Details</h1>
+
+  <label>Cardholder Name</label><br>
+  <input placeholder="John Smith"><br>
+
+  <label>Card Number</label><br>
+  <input placeholder="1234 5678 9012 3456"><br>
+
+  <label>Expiry</label><br>
+  <input placeholder="MM/YY"><br>
+
+  <label>CVV</label><br>
+  <input placeholder="123"><br>
+
+  <button class="btn" onclick="payNow()">Pay £12.00</button>
+`,
+
+paymentError: `
+  <h1>Error</h1>
+  <p style="font-size:22px;">
+    This purchase failed.<br>
+    Please try again.
+  </p>
+  <button class="btn" onclick="navigate('checkout')">Try Again</button>
+`
+};
+
+function navigate(page) {
+  document.getElementById("app").innerHTML = pages[page];
+  document.getElementById("loading").style.display = "none";
+}
+
+function addToCart() {
+  selectedColor = document.getElementById("colorSelect").value;
+  selectedSize = document.getElementById("sizeSelect").value;
+  document.getElementById("loading").style.display = "flex";
+  setTimeout(() => navigate('basket'), 4000);
+}
+
+function goToAddress() {
+  document.getElementById("loading").style.display = "flex";
+  setTimeout(() => navigate('address'), 2000);
+}
+
+function goToPayment() {
+  document.getElementById("loading").style.display = "flex";
+  setTimeout(() => navigate('checkout'), 2000);
+}
+
+function payNow() {
+  document.getElementById("loading").style.display = "flex";
+  setTimeout(() => navigate('paymentError'), 4000);
+}
+
+navigate('home');
+</script>
+
+</body>
+</html>
